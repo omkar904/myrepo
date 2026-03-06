@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed - Luxury Furniture</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .confirmation-section {
+            margin-top: 70px;
+            padding: 60px 20px;
+            text-align: center;
+            min-height: 60vh;
+        }
+
+        .checkmark {
+            font-size: 80px;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Luxe Furniture</a>
+            <ul class="navbar-menu">
+                <li><a href="my-orders.html" class="navbar-link">My Orders</a></li>
+                <li><a href="products.html" class="navbar-link">Products</a></li>
+                <li><a href="api/logout.php" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="confirmation-section">
+        <div class="container">
+            <div class="checkmark">✓</div>
+            <h1>Order Confirmed!</h1>
+            <p>Thank you for your purchase. Your order has been placed successfully.</p>
+            <div id="orderDetails"></div>
+            <div style="margin-top:30px;display:flex;gap:15px;justify-content:center;flex-wrap:wrap;">
+                <button onclick="window.print()" class="btn btn-secondary">Print Invoice</button>
+                <a href="my-orders.html" class="btn btn-outline">View All Orders</a>
+                <a href="products.html" class="btn btn-primary">Continue Shopping</a>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/products-data.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        checkAuthOrRedirect('login.html');
+
+        function loadOrderDetails() {
+            const orderStr = localStorage.getItem('lastOrder');
+            if (!orderStr) {
+                setTimeout(() => window.location.href = 'products.html', 1500);
+                return;
+            }
+            const order = JSON.parse(orderStr);
+            const container = document.getElementById('orderDetails');
+            container.innerHTML = `
+                <div style="background:white;padding:30px;max-width:700px;margin:20px auto;text-align:left;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+                    <h2 style="text-align:center;">Order #${order.orderNumber}</h2>
+                    <p><strong>Order Date:</strong> ${formatShortDate(order.createdAt)}</p>
+                    <p><strong>Estimated Delivery:</strong> ${formatShortDate(order.estimatedDelivery)}</p>
+                    <p><strong>Payment Method:</strong> ${order.paymentMethod ? order.paymentMethod.toUpperCase() : 'N/A'}</p>
+                    <p><strong>Items:</strong> ${order.itemCount} item(s)</p>
+                    <hr>
+                    <p><strong>Subtotal:</strong> ${formatCurrency(order.subtotal)}</p>
+                    <p><strong>GST (18%):</strong> ${formatCurrency(order.tax)}</p>
+                    <p><strong>Shipping:</strong> ${order.shipping === 0 ? 'FREE' : formatCurrency(order.shipping)}</p>
+                    <h3>Total: ${formatCurrency(order.total)}</h3>
+                    <hr>
+                    <h3>Shipping Address</h3>
+                    <p>${order.shippingInfo.firstName} ${order.shippingInfo.lastName}<br>
+                    ${order.shippingInfo.address}<br>
+                    ${order.shippingInfo.city}, ${order.shippingInfo.state} - ${order.shippingInfo.pincode}<br>
+                    ${order.shippingInfo.country}<br>
+                    Phone: ${order.shippingInfo.phone}<br>
+                    Email: ${order.shippingInfo.email}</p>
+                    <p style="margin-top:20px;">A confirmation email has been sent to <strong>${order.shippingInfo.email}</strong></p>
+                </div>`;
+            localStorage.removeItem('lastOrder');
+        }
+
+        loadOrderDetails();
+    </script>
+</body>
+
+</html>

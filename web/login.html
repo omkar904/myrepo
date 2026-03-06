@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Luxury Furniture</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--color-bg-cream), var(--color-bg-light));
+            padding: var(--spacing-2xl) var(--spacing-md);
+            padding-top: 100px;
+        }
+        .login-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .login-header {
+            background: linear-gradient(135deg, var(--color-secondary), var(--color-secondary-dark));
+            color: var(--color-text-light);
+            padding: var(--spacing-2xl);
+            text-align: center;
+        }
+        .login-header h1 { color: var(--color-primary); margin-bottom: var(--spacing-sm); font-size: var(--font-size-3xl); }
+        .login-header p  { color: rgba(255,255,255,0.8); margin-bottom: 0; }
+        .login-body { padding: var(--spacing-2xl); }
+        .login-tabs { display: flex; gap: var(--spacing-md); margin-bottom: var(--spacing-xl); border-bottom: 2px solid var(--color-border); }
+        .login-tab {
+            flex: 1; padding: var(--spacing-md); background: none; border: none;
+            font-size: var(--font-size-lg); font-weight: 600; color: var(--color-text-secondary);
+            cursor: pointer; transition: var(--transition-base); text-transform: uppercase;
+            letter-spacing: 0.5px; border-bottom: 3px solid transparent; margin-bottom: -2px;
+        }
+        .login-tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+        .login-form { display: none; }
+        .login-form.active { display: block; animation: fadeInUp 0.3s ease-out; }
+        .role-selector { display: flex; gap: var(--spacing-md); margin-bottom: var(--spacing-lg); }
+        .role-option {
+            flex: 1; padding: var(--spacing-lg); background: var(--color-bg-cream);
+            border: 2px solid var(--color-border); border-radius: var(--radius-md);
+            cursor: pointer; text-align: center; transition: var(--transition-base);
+        }
+        .role-option:hover { border-color: var(--color-primary); background: var(--color-bg-light); }
+        .role-option.active { background: var(--color-primary); border-color: var(--color-primary-dark); color: var(--color-secondary); }
+        .role-option input[type="radio"] { display: none; }
+        .role-option-label { font-weight: 600; text-transform: uppercase; letter-spacing: 1px; font-size: var(--font-size-sm); }
+        .error-message { background:#ffebee; color:var(--color-error); padding:var(--spacing-md); border-radius:var(--radius-md); margin-bottom:var(--spacing-md); font-size:var(--font-size-sm); display:none; }
+        .success-message { background:#e8f5e9; color:var(--color-success); padding:var(--spacing-md); border-radius:var(--radius-md); margin-bottom:var(--spacing-md); font-size:var(--font-size-sm); display:none; }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Luxe Furniture</a>
+            <ul class="navbar-menu">
+                <li><a href="index.html" class="navbar-link">Home</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>Welcome Back</h1>
+                <p>Login or register to explore our luxury collection</p>
+            </div>
+
+            <div class="login-body">
+                <div class="login-tabs">
+                    <button class="login-tab active" onclick="switchTab(event,'login')">Login</button>
+                    <button class="login-tab" onclick="switchTab(event,'register')">Register</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" class="login-form active" action="api/login.php" method="post">
+                    <div class="form-group">
+                        <label class="form-label">Login As</label>
+                        <div class="role-selector">
+                            <label class="role-option active" id="roleCustomer">
+                                <input type="radio" name="role" value="customer" checked onclick="selectRole(this)">
+                                <div class="role-option-label">User</div>
+                            </label>
+                            <label class="role-option" id="roleAdmin">
+                                <input type="radio" name="role" value="admin" onclick="selectRole(this)">
+                                <div class="role-option-label">Admin</div>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="loginError" class="error-message">Invalid username or password!</div>
+                    <div id="loginSuccess" class="success-message">Registration successful! Please login.</div>
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:20px;">LOGIN</button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" class="login-form" action="api/register.php" method="post">
+                    <div id="registerError" class="error-message"></div>
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Choose a password" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" placeholder="Confirm password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/products-data.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        // Show messages based on URL params
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('error') === 'invalid') {
+            document.getElementById('loginError').style.display = 'block';
+        }
+        if (urlParams.get('success') === '1') {
+            document.getElementById('loginSuccess').style.display = 'block';
+        }
+        if (urlParams.get('error') === 'username_taken') {
+            document.getElementById('registerError').textContent = 'Username already taken. Please choose another.';
+            document.getElementById('registerError').style.display = 'block';
+            switchTabByName('register');
+        }
+
+        function switchTab(e, tab) {
+            document.querySelectorAll('.login-tab').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.login-form').forEach(form => form.classList.remove('active'));
+            e.target.classList.add('active');
+            document.getElementById(tab + 'Form').classList.add('active');
+            document.querySelectorAll('.error-message, .success-message').forEach(msg => msg.style.display = 'none');
+        }
+
+        function switchTabByName(tab) {
+            document.querySelectorAll('.login-tab').forEach((btn, i) => {
+                btn.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+            });
+            document.querySelectorAll('.login-form').forEach(form => form.classList.remove('active'));
+            document.getElementById(tab + 'Form').classList.add('active');
+        }
+
+        function selectRole(input) {
+            document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('active'));
+            input.closest('.role-option').classList.add('active');
+        }
+
+        // Validate password match on register submit
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const pass = this.querySelector('[name="password"]').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            if (pass !== confirm) {
+                e.preventDefault();
+                document.getElementById('registerError').textContent = 'Passwords do not match!';
+                document.getElementById('registerError').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

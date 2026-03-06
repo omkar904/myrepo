@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Luxury Furniture</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .checkout-container {
+            padding: var(--spacing-4xl) 0;
+            margin-top: 70px;
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: var(--spacing-2xl);
+            align-items: start;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-2xl);
+            box-shadow: var(--shadow-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .form-section-title {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--color-secondary);
+            margin-bottom: var(--spacing-xl);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .order-summary-box {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-item {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .summary-item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+        }
+
+        .summary-item-details {
+            flex: 1;
+        }
+
+        .summary-item-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .summary-item-qty {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .payment-methods {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+
+        .payment-option {
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            transition: var(--transition-base);
+        }
+
+        .payment-option.active {
+            border-color: var(--color-primary);
+            background: var(--color-bg-cream);
+        }
+
+        .payment-option input[type="radio"] {
+            display: none;
+        }
+
+        @media (max-width: 1024px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary-box {
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Luxe Furniture</a>
+            <ul class="navbar-menu">
+                <li><a href="products.html" class="navbar-link">Products</a></li>
+                <li><a href="cart.html" class="navbar-link">Cart</a></li>
+                <li><a href="my-orders.html" class="navbar-link">My Orders</a></li>
+                <li><a href="api/logout.php" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Checkout Section -->
+    <section class="checkout-container">
+        <div class="container">
+            <h1 style="margin-bottom: var(--spacing-2xl);">Checkout</h1>
+
+            <div class="checkout-grid">
+                <div>
+                    <form id="checkoutForm" onsubmit="handleCheckout(event)">
+                        <!-- Shipping Information -->
+                        <div class="form-section">
+                            <h2 class="form-section-title">Shipping Information</h2>
+
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label for="firstName" class="form-label">First Name</label>
+                                    <input type="text" id="firstName" class="form-control"
+                                        placeholder="Enter first name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="lastName" class="form-label">Last Name</label>
+                                    <input type="text" id="lastName" class="form-control" placeholder="Enter last name"
+                                        required>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" id="email" class="form-control" placeholder="Enter email"
+                                        required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="phone" class="form-label">Mobile Number</label>
+                                    <input type="tel" id="phone" class="form-control"
+                                        placeholder="10-digit mobile number" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="address" class="form-label">Street Address</label>
+                                <textarea id="address" class="form-control" rows="3" placeholder="Enter full address"
+                                    required></textarea>
+                            </div>
+
+                            <div class="grid grid-3">
+                                <div class="form-group">
+                                    <label for="city" class="form-label">City</label>
+                                    <input type="text" id="city" class="form-control" placeholder="City" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="state" class="form-label">State</label>
+                                    <input type="text" id="state" class="form-control" placeholder="State" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pincode" class="form-label">Pincode</label>
+                                    <input type="text" id="pincode" class="form-control" placeholder="6 digit pincode"
+                                        required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="form-section">
+                            <h2 class="form-section-title">Payment Method</h2>
+                            <div class="payment-methods">
+                                <label class="payment-option active" onclick="selectPayment('cod')">
+                                    <input type="radio" name="payment" value="cod" checked>
+                                    <div>
+                                        <div style="font-weight: 600; margin-bottom: 4px;">Cash on Delivery</div>
+                                        <div style="font-size: var(--font-size-sm); opacity: 0.8;">Pay when you receive
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="payment-option" onclick="selectPayment('upi')">
+                                    <input type="radio" name="payment" value="upi">
+                                    <div>
+                                        <div style="font-weight: 600; margin-bottom: 4px;">UPI</div>
+                                        <div style="font-size: var(--font-size-sm); opacity: 0.8;">GooglePay, PhonePe,
+                                            Paytm</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Place Order</button>
+                    </form>
+                </div>
+
+                <div class="order-summary-box">
+                    <h2 style="margin-bottom: var(--spacing-lg); font-size: var(--font-size-xl);">Order Summary</h2>
+                    <div id="orderItems" style="margin-bottom: var(--spacing-lg);"></div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-sm);">
+                        <span>Subtotal</span><span id="subtotal"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-sm);">
+                        <span>GST (18%)</span><span id="tax"></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-lg);">
+                        <span>Shipping</span><span id="shipping"></span>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; font-size: var(--font-size-xl); font-weight: 700; padding-top: var(--spacing-lg); border-top: 2px solid var(--color-border);">
+                        <span>Total</span><span style="color: var(--color-primary);" id="total"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/auth.js"></script>
+    <script src="js/products-data.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        checkAuthOrRedirect('login.html');
+
+        const cart = getCartWithDetails();
+        if (cart.length === 0) {
+            alert('Your cart is empty');
+            window.location.href = 'products.html';
+        }
+
+        function loadOrderSummary() {
+            const totals = calculateCartTotals();
+            document.getElementById('orderItems').innerHTML = cart.map(item => `
+                <div class="summary-item">
+                    <img src="${item.product.image}" alt="${item.product.name}" class="summary-item-image">
+                    <div class="summary-item-details">
+                        <div class="summary-item-name">${item.product.name}</div>
+                        <div class="summary-item-qty">Qty: ${item.quantity} x ${formatCurrency(item.product.price)}</div>
+                    </div>
+                </div>`).join('');
+            document.getElementById('subtotal').textContent = formatCurrency(totals.subtotal);
+            document.getElementById('tax').textContent = formatCurrency(totals.tax);
+            document.getElementById('shipping').textContent = totals.shipping === 0 ? 'FREE' : formatCurrency(totals.shipping);
+            document.getElementById('total').textContent = formatCurrency(totals.total);
+        }
+
+        const user = getCurrentUser();
+        if (user) document.getElementById('email').value = user.email || '';
+
+        function selectPayment(method) {
+            document.querySelectorAll('.payment-option').forEach(option => option.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function handleCheckout(event) {
+            event.preventDefault();
+            const totals = calculateCartTotals();
+            const orderData = {
+                shippingInfo: {
+                    firstName: document.getElementById('firstName').value,
+                    lastName: document.getElementById('lastName').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    address: document.getElementById('address').value,
+                    city: document.getElementById('city').value,
+                    state: document.getElementById('state').value,
+                    pincode: document.getElementById('pincode').value,
+                    country: document.getElementById('country').value
+                },
+                paymentMethod: document.querySelector('input[name="payment"]:checked').value
+            };
+
+            if (!validatePhone(orderData.shippingInfo.phone)) {
+                alert('Please enter a valid 10-digit mobile number');
+                return;
+            }
+
+            const result = createOrder(orderData);
+            if (result.success) {
+                localStorage.setItem('lastOrder', JSON.stringify(result.order));
+
+                // Also send to PHP API for real DB storage
+                fetch('api/orders.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        items: cart,
+                        total: totals.total,
+                        address: `${orderData.shippingInfo.address}, ${orderData.shippingInfo.city}, ${orderData.shippingInfo.state} - ${orderData.shippingInfo.pincode}`
+                    })
+                }).then(() => {
+                    window.location.href = 'order-confirmation.html';
+                }).catch(err => {
+                    console.error("API Error:", err);
+                    window.location.href = 'order-confirmation.html'; // Fallback to frontend-only confirmation
+                });
+            } else {
+                alert(result.message);
+            }
+        }
+
+        loadOrderSummary();
+    </script>
+</body>
+
+</html>

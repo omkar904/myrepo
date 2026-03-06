@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management - Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .search-bar {
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 300px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .product-table-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .badge-stock-yes {
+            background: #d4edda;
+            color: #155724;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .badge-stock-no {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Luxe Furniture</a>
+            <ul class="navbar-menu">
+                <li><a href="admin-dashboard.html" class="navbar-link">Dashboard</a></li>
+                <li><a href="admin-products.html" class="navbar-link active">Products</a></li>
+                <li><a href="admin-orders.html" class="navbar-link">Orders</a></li>
+                <li><a href="api/logout.php" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section style="margin-top:80px;padding:40px 0;">
+        <div class="container">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                <h2>Product Management</h2>
+                <span>Total: <strong id="productCount">0</strong> products</span>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search products..." oninput="filterProducts()">
+            </div>
+
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Featured</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/products-data.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        checkAdminOrRedirect('login.html');
+
+        let allProducts = [];
+
+        function loadProducts() {
+            allProducts = getProducts();
+            document.getElementById('productCount').textContent = allProducts.length;
+            renderTable(allProducts);
+        }
+
+        function renderTable(products) {
+            const tbody = document.getElementById('productsTableBody');
+            if (products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;">No products found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = products.map(p => `
+                <tr>
+                    <td><img src="${p.image}" class="product-table-img" alt="${p.name}"></td>
+                    <td><strong>${p.name}</strong><br><small style="color:#888;">ID: ${p.id}</small></td>
+                    <td>${p.category}</td>
+                    <td>${formatCurrency(p.price)}</td>
+                    <td><span class="${p.inStock ? 'badge-stock-yes' : 'badge-stock-no'}">${p.inStock ? 'In Stock' : 'Out of Stock'}</span></td>
+                    <td>${p.featured ? '⭐ Yes' : 'No'}</td>
+                </tr>`).join('');
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (!query) { renderTable(allProducts); return; }
+            const filtered = allProducts.filter(p =>
+                p.name.toLowerCase().includes(query) ||
+                p.category.toLowerCase().includes(query)
+            );
+            renderTable(filtered);
+        }
+
+        loadProducts();
+    </script>
+</body>
+
+</html>

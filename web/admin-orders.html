@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management - Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .filter-btn {
+            padding: 8px 14px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 2px;
+            transition: 0.2s;
+        }
+
+        .filter-btn.active {
+            background: var(--color-primary);
+            color: #1a1a1a;
+            border-color: var(--color-primary);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Luxe Furniture</a>
+            <ul class="navbar-menu">
+                <li><a href="admin-dashboard.html" class="navbar-link">Dashboard</a></li>
+                <li><a href="admin-products.html" class="navbar-link">Products</a></li>
+                <li><a href="admin-orders.html" class="navbar-link active">Orders</a></li>
+                <li><a href="api/logout.php" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section style="margin-top:80px;padding:40px 0;">
+        <div class="container">
+            <div style="display:flex;justify-content:space-between;margin-bottom:20px;align-items:center;">
+                <h2>Order Management</h2>
+                <div>Total Orders: <strong id="totalOrders">0</strong></div>
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <button class="filter-btn active" onclick="filterOrders(event,'All')">All</button>
+                <button class="filter-btn" onclick="filterOrders(event,'Pending')">Pending</button>
+                <button class="filter-btn" onclick="filterOrders(event,'Processing')">Processing</button>
+                <button class="filter-btn" onclick="filterOrders(event,'Shipped')">Shipped</button>
+                <button class="filter-btn" onclick="filterOrders(event,'Delivered')">Delivered</button>
+                <button class="filter-btn" onclick="filterOrders(event,'Cancelled')">Cancelled</button>
+            </div>
+
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/products-data.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        checkAdminOrRedirect('login.html');
+        let currentFilter = 'All';
+
+        function loadOrders() {
+            let orders = getAllOrders().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            if (currentFilter !== 'All') orders = orders.filter(o => o.status === currentFilter);
+
+            document.getElementById('totalOrders').textContent = getAllOrders().length;
+            const tbody = document.getElementById('ordersTableBody');
+
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;">No orders found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = orders.map(o => `
+                <tr>
+                    <td><strong>#${o.orderNumber}</strong></td>
+                    <td>${o.userName || ''}<br><small>${o.userEmail || ''}</small></td>
+                    <td>${o.itemCount} item(s)</td>
+                    <td>${formatCurrency(o.total)}</td>
+                    <td>
+                        <select onchange="updateStatus('${o.id}', this.value)">
+                            ${['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map(s =>
+                `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`
+            ).join('')}
+                        </select>
+                    </td>
+                    <td>${formatShortDate(o.createdAt)}</td>
+                    <td><button onclick="viewOrderDetails('${o.id}')" class="btn btn-outline" style="padding:4px 10px;font-size:13px;">View</button></td>
+                </tr>`).join('');
+        }
+
+        function filterOrders(e, status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            loadOrders();
+        }
+
+        function updateStatus(orderId, newStatus) {
+            const result = updateOrderStatus(orderId, newStatus);
+            if (result.success) { alert('Status updated!'); loadOrders(); }
+            else alert('Error updating status');
+        }
+
+        function viewOrderDetails(orderId) {
+            const o = getOrderById(orderId);
+            if (!o) { alert('Order not found'); return; }
+            alert(`Order #${o.orderNumber}\nCustomer: ${o.userName}\nTotal: ${formatCurrency(o.total)}\nStatus: ${o.status}`);
+        }
+
+        loadOrders();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Luxury Furniture</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-section {
+            padding: var(--spacing-4xl) 0;
+            margin-top: 70px;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, var(--color-secondary), var(--color-secondary-dark));
+            padding: var(--spacing-3xl);
+            border-radius: var(--radius-lg);
+            color: var(--color-text-light);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .admin-header h1 {
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing-xl);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-base);
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .stat-value {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            color: var(--color-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .stat-label {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .recent-orders {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: var(--spacing-xl);
+        }
+
+        .section-title {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--color-secondary);
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Luxe Furniture</a>
+            <ul class="navbar-menu">
+                <li><a href="admin-dashboard.html" class="navbar-link active">Dashboard</a></li>
+                <li><a href="admin-products.html" class="navbar-link">Products</a></li>
+                <li><a href="admin-orders.html" class="navbar-link">Orders</a></li>
+                <li><a href="api/logout.php" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="admin-section">
+        <div class="container">
+            <div class="admin-header">
+                <h1>Admin Dashboard</h1>
+                <p style="color:rgba(255,255,255,0.9);">Welcome back! Here's an overview of your store.</p>
+            </div>
+            <div class="stats-grid" id="statsGrid"></div>
+            <div class="recent-orders">
+                <h2 class="section-title">Recent Orders</h2>
+                <div class="table-container" style="box-shadow:none;">
+                    <table class="table" id="recentOrdersTable">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentOrdersBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/products-data.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        checkAdminOrRedirect('login.html');
+
+        function loadStats() {
+            const products = getProducts();
+            const orders = getAllOrders();
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const revenue = orders.reduce((sum, o) => sum + o.total, 0);
+            const customers = users.filter(u => u.role === 'user');
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card"><div class="stat-icon">📦</div><div class="stat-value">${products.length}</div><div class="stat-label">Total Products</div></div>
+                <div class="stat-card"><div class="stat-icon">🛒</div><div class="stat-value">${orders.length}</div><div class="stat-label">Total Orders</div></div>
+                <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-value">${formatCurrency(revenue)}</div><div class="stat-label">Total Revenue</div></div>
+                <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value">${customers.length}</div><div class="stat-label">Customers</div></div>`;
+        }
+
+        function loadRecentOrders() {
+            const orders = getAllOrders().slice(-10).reverse();
+            const tbody = document.getElementById('recentOrdersBody');
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;">No orders yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = orders.map(o => `
+                <tr>
+                    <td><strong>#${o.orderNumber}</strong></td>
+                    <td>${o.userName || ''}</td>
+                    <td>${o.itemCount} item(s)</td>
+                    <td><strong>${formatCurrency(o.total)}</strong></td>
+                    <td><span class="badge ${getStatusBadgeClass ? getStatusBadgeClass(o.status) : ''}">${o.status}</span></td>
+                    <td>${formatShortDate(o.createdAt)}</td>
+                </tr>`).join('');
+        }
+
+        loadStats();
+        loadRecentOrders();
+    </script>
+</body>
+
+</html>

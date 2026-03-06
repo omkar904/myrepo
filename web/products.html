@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Luxury Furniture</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .products-header {
+            background: linear-gradient(135deg, var(--color-secondary), var(--color-secondary-dark));
+            padding: 40px 0;
+            margin-top: 70px;
+            text-align: center;
+            color: white;
+        }
+
+        .products-filters {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .filter-btn.active {
+            background: #d4af37;
+            color: #1a1a1a;
+            border-color: #d4af37;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Luxe Furniture</a>
+            <ul class="navbar-menu">
+                <li><a href="index.html" class="navbar-link">Home</a></li>
+                <li><a href="products.html" class="navbar-link active">Products</a></li>
+                <li><a href="cart.html" class="navbar-link">Cart <span id="cartCount" class="cart-count">0</span></a>
+                </li>
+                <li><a href="my-orders.html" class="navbar-link">My Orders</a></li>
+                <li><a href="api/logout.php" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="products-header">
+        <h1>Our Collection</h1>
+        <p>Explore our curated selection of luxury furniture</p>
+    </div>
+
+    <section class="section">
+        <div class="container">
+            <div class="products-filters">
+                <div class="filter-group">
+                    <button class="filter-btn active" onclick="filterByCategory('All', event)">All</button>
+                    <button class="filter-btn" onclick="filterByCategory('Sofas', event)">Sofas</button>
+                    <button class="filter-btn" onclick="filterByCategory('Chairs', event)">Chairs</button>
+                    <button class="filter-btn" onclick="filterByCategory('Tables', event)">Tables</button>
+                    <button class="filter-btn" onclick="filterByCategory('Beds', event)">Beds</button>
+                    <button class="filter-btn" onclick="filterByCategory('Wardrobes', event)">Wardrobes</button>
+                    <button class="filter-btn" onclick="filterByCategory('Lighting', event)">Lighting</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search products..."
+                        oninput="handleSearch()">
+                </div>
+            </div>
+
+            <p class="products-count" id="productsCount"></p>
+            <div class="grid grid-3" id="productsGrid"></div>
+            <div id="noResults" style="display:none; text-align:center; padding:40px;">
+                <h3>No products found</h3>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/products-data.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        // Guard: redirect to login if not authenticated
+        checkAuthOrRedirect('login.html');
+        updateCartCount();
+
+        var currentCategory = 'All';
+        var searchQuery = '';
+
+        function loadProducts() {
+            var products = (typeof getProducts === 'function') ? getProducts() : [];
+
+            if (currentCategory !== 'All') {
+                products = products.filter(function (p) { return p.category === currentCategory; });
+            }
+            if (searchQuery.trim()) {
+                var query = searchQuery.toLowerCase();
+                products = products.filter(function (p) {
+                    return p.name.toLowerCase().indexOf(query) !== -1 || p.category.toLowerCase().indexOf(query) !== -1;
+                });
+            }
+
+            var grid = document.getElementById('productsGrid');
+            var countEl = document.getElementById('productsCount');
+            countEl.innerHTML = 'Showing ' + products.length + ' products';
+
+            if (products.length === 0) {
+                grid.style.display = 'none';
+                document.getElementById('noResults').style.display = 'block';
+            } else {
+                grid.style.display = 'grid';
+                document.getElementById('noResults').style.display = 'none';
+                var html = '';
+                for (var i = 0; i < products.length; i++) {
+                    var p = products[i];
+                    html += '<div class="product-card">' +
+                        '<div class="product-card-img-container"><img src="' + p.image + '" class="product-card-img" alt="' + p.name + '"></div>' +
+                        '<div class="product-card-body">' +
+                        '<h3>' + p.name + '</h3>' +
+                        '<p>' + formatCurrency(p.price) + '</p>' +
+                        '<div style="display:flex;gap:10px;">' +
+                        '<a href="product-details.html?id=' + p.id + '" class="btn btn-outline">Details</a>' +
+                        '<button onclick="handleAddToCart(\'' + p.id + '\')" class="btn btn-primary">Add to Cart</button>' +
+                        '</div>' +
+                        '</div>' +
+                        '</div>';
+                }
+                grid.innerHTML = html;
+            }
+        }
+
+        function filterByCategory(cat, e) {
+            currentCategory = cat;
+            document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+            if (e && e.currentTarget) e.currentTarget.classList.add('active');
+            loadProducts();
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById('searchInput').value;
+            loadProducts();
+        }
+
+        function handleAddToCart(id) {
+            if (typeof addToCart === 'function') {
+                var res = addToCart(id);
+                updateCartCount();
+                alert(res.message);
+            }
+        }
+
+        window.onload = loadProducts;
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - Luxury Furniture</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Luxe Furniture</a>
+            <ul class="navbar-menu">
+                <li><a href="products.html" class="navbar-link">Products</a></li>
+                <li><a href="cart.html" class="navbar-link">Cart <span id="cartCount" class="cart-count">0</span></a>
+                </li>
+                <li><a href="my-orders.html" class="navbar-link active">My Orders</a></li>
+                <li><a href="api/logout.php" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section style="margin-top:70px; padding:40px;">
+        <div class="container">
+            <h1>My Orders</h1>
+            <p style="color:var(--color-text-secondary);">View and track your order history</p>
+            <div id="ordersContainer"></div>
+        </div>
+    </section>
+
+    <script src="js/products-data.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        checkAuthOrRedirect('login.html');
+        updateCartCount();
+
+        function loadOrders() {
+            const orders = getUserOrders();
+            const container = document.getElementById('ordersContainer');
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center;padding:60px;">
+                        <h2>No orders yet</h2>
+                        <p>You haven't placed any orders yet.</p>
+                        <a href="products.html" class="btn btn-primary">Shop Now</a>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+                <div class="order-card" style="background:white;padding:20px;margin-bottom:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:15px;">
+                        <div>
+                            <strong>Order #${order.orderNumber}</strong><br>
+                            <small>Placed on ${formatShortDate(order.createdAt)}</small>
+                        </div>
+                        <span style="background:var(--color-primary);color:#1a1a1a;padding:4px 12px;border-radius:20px;font-size:14px;">${order.status}</span>
+                    </div>
+                    ${order.items.map(item => `
+                        <div style="display:flex;gap:15px;margin-bottom:10px;">
+                            <img src="${item.product.image}" width="70" height="70" style="object-fit:cover;border-radius:6px;">
+                            <div>
+                                <div><strong>${item.product.name}</strong></div>
+                                <div>Qty: ${item.quantity}</div>
+                                <div>${formatCurrency(item.product.price * item.quantity)}</div>
+                            </div>
+                        </div>`).join('')}
+                    <hr>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div><strong>Total: ${formatCurrency(order.total)}</strong></div>
+                        <button onclick="reorder('${order.id}')" class="btn btn-outline">Reorder</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function reorder(orderId) {
+            const order = getOrderById(orderId);
+            if (!order) { alert('Order not found'); return; }
+            clearCart();
+            let added = 0;
+            order.items.forEach(item => {
+                const product = getProductById(item.productId);
+                if (product && product.inStock) { addToCart(item.productId, item.quantity); added++; }
+            });
+            if (added > 0) {
+                updateCartCount();
+                alert('Items added to cart!');
+                setTimeout(() => window.location.href = 'cart.html', 800);
+            } else {
+                alert('No items available in stock');
+            }
+        }
+
+        loadOrders();
+    </script>
+</body>
+
+</html>
